@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Submit a complaint and track its progress online.">
+  <title>Online Complaint Management System</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <div class="logo">Complaint Management System</div>
+    <nav>
+      <button data-page="submit">Submit</button>
+      <button data-page="track">Track</button>
+      <button data-page="admin">Admin</button>
+    </nav>
+  </header>
+
+  <section class="hero" id="hero">
+    <h1>Raise a complaint. Track it to resolution.</h1>
+    <p>Submit your issue online and check its progress with your complaint ID.</p>
+  </section>
+
+  <main id="app" class="container"></main>
+  <div id="message" class="message" role="status"></div>
+  <script src="app.js" defer></script>
+</body>
+</html>
