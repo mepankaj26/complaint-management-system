@@ -3,7 +3,46 @@
 
 require('dotenv').config();
 
-const nodemailer = require('nodemailer');
+
+// EMAIL SETTINGS: Resend API
+const RESEND_API_KEY = process.env.RESEND_API_KEY;
+
+// Send email using Resend.
+async function sendComplaintEmail(email, subject, message) {
+  if (!RESEND_API_KEY) {
+    console.error('RESEND_API_KEY is missing.');
+    return;
+  }
+
+  try {
+    const response = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${RESEND_API_KEY}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        from: 'Complaint Management <onboarding@resend.dev>',
+        to: [email],
+        subject: subject,
+        text: message
+      })
+    });
+
+    const result = await response.json();
+
+    if (!response.ok) {
+      console.error('Resend email error:', result);
+      return;
+    }
+
+    console.log('Email sent successfully:', result.id);
+
+  } catch (error) {
+    console.error('Email sending failed:', error.message);
+  }
+}
+
 const express = require('express');
 const session = require('express-session');
 const helmet = require('helmet');
@@ -21,21 +60,6 @@ const app = express();
 const PORT = process.env.PORT || 3000;
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD;
 const SESSION_SECRET = process.env.SESSION_SECRET;
-
-// Email settings.
-const EMAIL_USER = process.env.EMAIL_USER;
-const EMAIL_PASSWORD = process.env.EMAIL_PASSWORD;
-
-// Connect to Gmail when email settings are available.
-const transporter = EMAIL_USER && EMAIL_PASSWORD
-  ? nodemailer.createTransport({
-      service: 'gmail',
-      auth: {
-        user: EMAIL_USER,
-        pass: EMAIL_PASSWORD
-      }
-    })
-  : null;
 
 // Send email to the user.
 async function sendComplaintEmail(email, subject, message) {
